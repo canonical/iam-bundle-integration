@@ -136,6 +136,9 @@ module specifications.
   Identity Platform integrated with the User Verification Service
 - [Multitenancy](./examples/multitenancy/README.md) — deploy the Identity
   Platform with multitenancy enabled (Tenant Service + Hook Service)
+- [Bring Your Own SSO](./examples/bring-your-own-sso/README.md) — deploy the
+  Identity Platform with the tenants' own identity providers (SSO Service),
+  behind Istio
 - [Identity SAML Provider](./examples/saml-provider/README.md) — deploy the
   Identity Platform integrated with the Identity SAML Provider
 
