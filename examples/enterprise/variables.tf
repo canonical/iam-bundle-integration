@@ -1,0 +1,177 @@
+variable "istio" {
+  description = "The configurations of the Istio application."
+  type = object({
+    units   = optional(number, 1)
+    channel = optional(string, "1.31/stable")
+    config  = optional(map(string), {})
+  })
+  default = {}
+}
+
+variable "istio_ingress" {
+  description = "The configurations of the Istio Ingress application."
+  type = object({
+    units   = optional(number, 1)
+    channel = optional(string, "1.31/stable")
+    config  = optional(map(string), {})
+  })
+  default = {}
+}
+
+variable "certificates" {
+  description = "The configurations of the self-signed-certificates application."
+  type = object({
+    units   = optional(number, 1)
+    channel = optional(string, "1/stable")
+    base    = optional(string, "ubuntu@22.04")
+    config  = optional(map(string), {})
+  })
+  default = {}
+}
+
+variable "postgresql" {
+  description = "The configurations of the PostgreSQL application."
+  type = object({
+    units   = optional(number, 1)
+    channel = optional(string, "14/edge")
+    base    = optional(string, "ubuntu@22.04")
+    config  = optional(map(string), {})
+  })
+  default = {}
+}
+
+variable "hydra" {
+  description = "The configurations of the Hydra application."
+  type = object({
+    name        = optional(string, "hydra")
+    units       = optional(number, 1)
+    channel     = optional(string, "istio/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    trust       = optional(string, true)
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "hydra_sso" {
+  description = "The configurations of the second Hydra application used for single sign-on."
+  type = object({
+    name        = optional(string, "hydra-sso")
+    units       = optional(number, 1)
+    channel     = optional(string, "istio/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    trust       = optional(string, true)
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "kratos" {
+  description = "The configurations of the Kratos application."
+  type = object({
+    name        = optional(string, "kratos")
+    units       = optional(number, 1)
+    channel     = optional(string, "istio/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    trust       = optional(string, true)
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "login_ui" {
+  description = "The configurations of the Identity Platform Login UI application."
+  type = object({
+    name        = optional(string, "login-ui")
+    units       = optional(number, 1)
+    trust       = optional(bool, true)
+    config      = optional(map(string), {})
+    channel     = optional(string, "istio/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "sso_service" {
+  description = "The configurations of the SSO Service application."
+  type = object({
+    name        = optional(string, "sso-service")
+    units       = optional(number, 1)
+    channel     = optional(string, "latest/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "tenant_service" {
+  description = "The configurations of the Tenant Service application."
+  type = object({
+    name        = optional(string, "tenant-service")
+    units       = optional(number, 1)
+    channel     = optional(string, "latest/edge/bysso")
+    base        = optional(string, "ubuntu@22.04")
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "hook_service" {
+  description = "The configurations of the Hook Service application."
+  type = object({
+    name        = optional(string, "hook-service")
+    units       = optional(number, 1)
+    channel     = optional(string, "latest/edge")
+    base        = optional(string, "ubuntu@22.04")
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "kratos_external_idp_integrator" {
+  description = "The configurations of the Kratos External IdP Integrator application. The IdP credentials are supplied through the github_client_id and github_client_secret variables."
+  type = object({
+    name        = optional(string, "kratos-external-idp-integrator")
+    units       = optional(number, 1)
+    channel     = optional(string, "latest/edge")
+    base        = optional(string, "ubuntu@22.04")
+    trust       = optional(string, true)
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}
+
+variable "enable_github_idp" {
+  type        = bool
+  default     = false
+  description = "Whether to deploy the Kratos External IdP Integrator configured for GitHub."
+}
+
+variable "github_client_id" {
+  type        = string
+  sensitive   = true
+  default     = null
+  description = "The GitHub OAuth application client ID. Required when enable_github_idp is true."
+}
+
+variable "github_client_secret" {
+  type        = string
+  sensitive   = true
+  default     = null
+  description = "The GitHub OAuth application client secret. Required when enable_github_idp is true."
+}
