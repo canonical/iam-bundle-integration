@@ -110,6 +110,7 @@ resource "juju_integration" "tenant_service_database" {
 }
 
 resource "juju_integration" "hook_service_database" {
+  count      = var.enable_hook_service ? 1 : 0
   model_uuid = juju_model.iam.uuid
 
   application {
@@ -117,8 +118,8 @@ resource "juju_integration" "hook_service_database" {
   }
 
   application {
-    name     = module.hook_service.app_name
-    endpoint = module.hook_service.requires.pg-database
+    name     = module.hook_service[0].app_name
+    endpoint = module.hook_service[0].requires.pg-database
   }
 }
 
@@ -180,6 +181,7 @@ resource "juju_integration" "tenant_service_ca_cert" {
 }
 
 resource "juju_integration" "hook_service_ca_cert" {
+  count      = var.enable_hook_service ? 1 : 0
   model_uuid = juju_model.iam.uuid
 
   application {
@@ -187,8 +189,8 @@ resource "juju_integration" "hook_service_ca_cert" {
   }
 
   application {
-    name     = module.hook_service.app_name
-    endpoint = module.hook_service.requires.receive-ca-cert
+    name     = module.hook_service[0].app_name
+    endpoint = module.hook_service[0].requires.receive-ca-cert
   }
 }
 
@@ -205,6 +207,8 @@ resource "juju_integration" "tenant_service_kratos_info" {
     name     = module.tenant_service.app_name
     endpoint = module.tenant_service.requires.kratos-info
   }
+
+  depends_on = [module.iam]
 }
 
 resource "juju_integration" "tenant_service_oauth" {
@@ -219,6 +223,8 @@ resource "juju_integration" "tenant_service_oauth" {
     name     = module.tenant_service.app_name
     endpoint = module.tenant_service.requires.oauth
   }
+
+  depends_on = [module.iam]
 }
 
 resource "juju_integration" "tenant_service_kratos_registration_webhook" {
@@ -233,6 +239,8 @@ resource "juju_integration" "tenant_service_kratos_registration_webhook" {
     name     = var.kratos.name
     endpoint = "kratos-registration-webhook"
   }
+
+  depends_on = [module.iam]
 }
 
 resource "juju_integration" "login_ui_tenant_service_info" {
@@ -247,10 +255,13 @@ resource "juju_integration" "login_ui_tenant_service_info" {
     name     = var.login_ui.name
     endpoint = "tenant-service-info"
   }
+
+  depends_on = [module.iam]
 }
 
 // ─── Hook service ────────────────────────────────────────────────────────────
 resource "juju_integration" "hook_service_oauth" {
+  count      = var.enable_hook_service ? 1 : 0
   model_uuid = juju_model.iam.uuid
 
   application {
@@ -259,12 +270,15 @@ resource "juju_integration" "hook_service_oauth" {
   }
 
   application {
-    name     = module.hook_service.app_name
-    endpoint = module.hook_service.requires.oauth
+    name     = module.hook_service[0].app_name
+    endpoint = module.hook_service[0].requires.oauth
   }
+
+  depends_on = [module.iam]
 }
 
 resource "juju_integration" "hook_service_tenant_service_info" {
+  count      = var.enable_hook_service ? 1 : 0
   model_uuid = juju_model.iam.uuid
 
   application {
@@ -273,23 +287,26 @@ resource "juju_integration" "hook_service_tenant_service_info" {
   }
 
   application {
-    name     = module.hook_service.app_name
-    endpoint = module.hook_service.requires.tenant-service-info
+    name     = module.hook_service[0].app_name
+    endpoint = module.hook_service[0].requires.tenant-service-info
   }
 }
 
 resource "juju_integration" "hydra_token_hook" {
+  count      = var.enable_hook_service ? 1 : 0
   model_uuid = juju_model.iam.uuid
 
   application {
-    name     = module.hook_service.app_name
-    endpoint = module.hook_service.provides.hydra-token-hook
+    name     = module.hook_service[0].app_name
+    endpoint = module.hook_service[0].provides.hydra-token-hook
   }
 
   application {
     name     = var.hydra.name
     endpoint = "hydra-token-hook"
   }
+
+  depends_on = [module.iam]
 }
 
 // ─── SSO service ─────────────────────────────────────────────────────────────
@@ -408,6 +425,25 @@ resource "juju_integration" "login_ui_sso_service_info" {
   application {
     name     = var.login_ui.name
     endpoint = "sso-service-info"
+  }
+
+  depends_on = [module.iam]
+}
+
+// ─── SMTP ────────────────────────────────────────────────────────────────────
+resource "juju_integration" "kratos_smtp" {
+  count = var.enable_smtp_integrator ? 1 : 0
+
+  model_uuid = juju_model.iam.uuid
+
+  application {
+    name     = module.smtp_integrator[0].app_name
+    endpoint = module.smtp_integrator[0].provides.smtp.endpoint
+  }
+
+  application {
+    name     = var.kratos.name
+    endpoint = "smtp"
   }
 
   depends_on = [module.iam]

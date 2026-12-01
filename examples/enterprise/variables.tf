@@ -175,3 +175,29 @@ variable "github_client_secret" {
   default     = null
   description = "The GitHub OAuth application client secret. Required when enable_github_idp is true."
 }
+
+variable "enable_hook_service" {
+  type        = bool
+  default     = false
+  description = "Whether to deploy Hook Service. Requires hook-service 1.4.0 or later (canonical/hook-service-operator#219) or an OpenFGA offer; earlier revisions block waiting for the openfga integration even with authorization disabled."
+}
+
+variable "enable_smtp_integrator" {
+  type        = bool
+  default     = false
+  description = "Whether to deploy SMTP Integrator for Kratos. Required for verification emails (and thus BYOSSO one-time codes) to be delivered."
+}
+
+variable "smtp_integrator" {
+  description = "The configurations of the SMTP Integrator application."
+  type = object({
+    name        = optional(string, "smtp-integrator")
+    units       = optional(number, 1)
+    channel     = optional(string, "latest/stable")
+    base        = optional(string, null)
+    config      = optional(map(string), {})
+    constraints = optional(string, "")
+    revision    = optional(number, null)
+  })
+  default = {}
+}

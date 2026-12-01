@@ -149,6 +149,7 @@ module "tenant_service" {
 }
 
 module "hook_service" {
+  count  = var.enable_hook_service ? 1 : 0
   source = "github.com/canonical/hook-service-operator//terraform?ref=v1.1.1"
 
   model    = juju_model.iam.uuid
@@ -160,4 +161,22 @@ module "hook_service" {
   config   = merge({ authorization_enabled = "false" }, var.hook_service.config)
 
   depends_on = [juju_model.iam, module.tenant_service]
+}
+
+module "smtp_integrator" {
+  count = var.enable_smtp_integrator ? 1 : 0
+
+  source = "github.com/canonical/smtp-integrator-operator//terraform?ref=tf-1.8.0"
+
+  model_uuid  = juju_model.iam.uuid
+  app_name    = var.smtp_integrator.name
+  units       = var.smtp_integrator.units
+  channel     = var.smtp_integrator.channel
+  base        = var.smtp_integrator.base
+  revision    = var.smtp_integrator.revision
+  constraints = var.smtp_integrator.constraints
+
+  config = var.smtp_integrator.config
+
+  depends_on = [juju_model.iam]
 }

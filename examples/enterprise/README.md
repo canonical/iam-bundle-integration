@@ -16,7 +16,8 @@ extensibility:
 | [identity-platform-login-ui](https://charmhub.io/identity-platform-login-ui) | Login UI with `byosso_enabled` |
 | [sso-service](https://charmhub.io/sso-service) | Bring-your-own SSO orchestration |
 | [tenant-service](https://charmhub.io/tenant-service) | Tenant lifecycle and per-tenant tokens |
-| [hook-service](https://charmhub.io/hook-service) | Webhook callbacks on Hydra token events |
+| [hook-service](https://charmhub.io/hook-service) | Webhook callbacks on Hydra token events *(optional, see below)* |
+| [smtp-integrator](https://charmhub.io/smtp-integrator) | Mail submission for Kratos verification emails *(optional, see below)* |
 
 ## Prerequisites
 
@@ -37,10 +38,15 @@ The plan creates two Juju models:
 - **`core`** — shared infrastructure: Istio, Istio Ingress, Self-signed
   Certificates, PostgreSQL
 - **`iam`** — identity services: Hydra, Hydra SSO, Kratos, Login UI, SSO Service,
-  Tenant Service, Hook Service
+  Tenant Service, and the optional Hook Service and SMTP Integrator
 
 Cross-model offers (`istio-ingress-route`, `send-ca-cert`, `postgresql`) are
 created automatically and consumed by the `iam` model.
+
+Required charm options (kratos `enable_verification`, login-ui `byosso_enabled`,
+hydra-sso `public_path_prefix`, the PostgreSQL plugins, tenant-service
+`authorization_enabled`/`authn_allowed_scope`) are merged in `main.tf`, so
+user-supplied config cannot drop them.
 
 ## Configuration
 
@@ -55,6 +61,34 @@ export TF_VAR_github_client_id=<client-id>
 export TF_VAR_github_client_secret=<client-secret>
 terraform apply
 ```
+
+### SMTP for verification emails
+
+Kratos runs with `enable_verification=true` (required by the BYOSSO login
+flow), so one-time codes are emailed. Without a mail server the codes are
+generated but never delivered. Enable the optional `smtp-integrator`:
+
+```hcl
+enable_smtp_integrator = true
+
+smtp_integrator = {
+  config = {
+    host     = "smtp.example.com"
+    port     = 587
+    user     = "kratos"
+    password = "<password>"
+    domain   = "example.com"
+  }
+}
+```
+
+### Hook Service
+
+Hook Service is disabled by default (`enable_hook_service = false`): released
+revisions block waiting for the OpenFGA integration even with authorization
+disabled, and this example deploys no OpenFGA. Enable it once
+[hook-service 1.4.0](https://github.com/canonical/hook-service-operator/pull/219)
+is released (or provide an OpenFGA offer).
 
 ### Istio Ingress hostname
 
