@@ -47,7 +47,7 @@ variable "hydra" {
     units       = optional(number, 1)
     channel     = optional(string, "istio/edge/bysso")
     base        = optional(string, "ubuntu@22.04")
-    trust       = optional(string, true)
+    trust       = optional(bool, true)
     config      = optional(map(string), {})
     constraints = optional(string, "")
     revision    = optional(number, null)
@@ -62,7 +62,7 @@ variable "hydra_sso" {
     units       = optional(number, 1)
     channel     = optional(string, "istio/edge/bysso")
     base        = optional(string, "ubuntu@22.04")
-    trust       = optional(string, true)
+    trust       = optional(bool, true)
     config      = optional(map(string), {})
     constraints = optional(string, "")
     revision    = optional(number, null)
@@ -77,7 +77,7 @@ variable "kratos" {
     units       = optional(number, 1)
     channel     = optional(string, "istio/edge/bysso")
     base        = optional(string, "ubuntu@22.04")
-    trust       = optional(string, true)
+    trust       = optional(bool, true)
     config      = optional(map(string), {})
     constraints = optional(string, "")
     revision    = optional(number, null)
@@ -149,7 +149,7 @@ variable "kratos_external_idp_integrator" {
     units       = optional(number, 1)
     channel     = optional(string, "latest/edge")
     base        = optional(string, "ubuntu@22.04")
-    trust       = optional(string, true)
+    trust       = optional(bool, true)
     constraints = optional(string, "")
     revision    = optional(number, null)
   })
@@ -179,7 +179,7 @@ variable "github_client_secret" {
 variable "enable_hook_service" {
   type        = bool
   default     = false
-  description = "Whether to deploy Hook Service. Requires hook-service 1.4.0 or later (canonical/hook-service-operator#219) or an OpenFGA offer; earlier revisions block waiting for the openfga integration even with authorization disabled."
+  description = "Whether to deploy Hook Service. Released revisions block waiting for the openfga integration even with authorization disabled, and this example deploys no OpenFGA; enable it once hook-service 1.4.0 is released. Without Hook Service the tokens of the apps do not contain the tenant."
 }
 
 variable "enable_smtp_integrator" {
@@ -200,4 +200,11 @@ variable "smtp_integrator" {
     revision    = optional(number, null)
   })
   default = {}
+}
+
+variable "smtp_password" {
+  type        = string
+  sensitive   = true
+  default     = null
+  description = "The SMTP password merged into the smtp-integrator config. Required when enable_smtp_integrator is true and the SMTP server authenticates."
 }

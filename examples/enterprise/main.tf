@@ -176,7 +176,11 @@ module "smtp_integrator" {
   revision    = var.smtp_integrator.revision
   constraints = var.smtp_integrator.constraints
 
-  config = var.smtp_integrator.config
+  # The password is a sensitive variable merged here so terraform plan redacts it.
+  config = merge(
+    var.smtp_integrator.config,
+    var.smtp_password != null ? { password = var.smtp_password } : {},
+  )
 
   depends_on = [juju_model.iam]
 }
